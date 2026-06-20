@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enterprise Integration Dashboard</title>
+    <!-- Modern Premium Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Main Dashboard Container -->
+    <div class="dashboard-wrapper">
+      
+      <!-- Top Header Area with Service Status -->
+      <header class="dashboard-header">
+        <div class="header-logo">
+          <span class="logo-icon">🔌</span>
+          <div class="logo-text">
+            <h1>Enterprise Integration Hub</h1>
+            <p>SIAKAD ⟷ KEUANGAN ⟷ PERPUSTAKAAN (Orchestrated via RabbitMQ)</p>
+          </div>
+        </div>
+        
+        <!-- Status Panel -->
+        <div class="status-panel">
+          <div class="status-indicator" id="status-siakad">
+            <span class="dot"></span>
+            <span class="label">SIAKAD (GraphQL)</span>
+          </div>
+          <div class="status-indicator" id="status-keuangan">
+            <span class="dot"></span>
+            <span class="label">Keuangan (JSON)</span>
+          </div>
+          <div class="status-indicator" id="status-perpustakaan">
+            <span class="dot"></span>
+            <span class="label">Perpustakaan (XML)</span>
+          </div>
+          <div class="status-indicator" id="status-integration">
+            <span class="dot"></span>
+            <span class="label">Integration</span>
+          </div>
+          <div class="status-indicator" id="status-rabbitmq">
+            <span class="dot"></span>
+            <span class="label">RabbitMQ</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Columns Grid Layout -->
+      <div class="dashboard-grid">
+        
+        <!-- COLUMN 1: SIAKAD (GraphQL / MySQL) -->
+        <section class="grid-col active-system-siakad">
+          <div class="card card-system">
+            <div class="card-header">
+              <span class="system-badge badge-mysql">MySQL</span>
+              <h2>SIAKAD (Master System)</h2>
+              <p class="card-subtitle">GraphQL API / Database: student_db</p>
+            </div>
+            
+            <!-- Registration Form -->
+            <div class="form-container">
+              <h3>Pendaftaran Mahasiswa Baru</h3>
+              <p id="message" class="toast-message"></p>
+              <form id="form-add" class="modern-form">
+                <div class="input-group">
+                  <input type="text" id="nama" placeholder="Nama lengkap" required />
+                </div>
+                <div class="input-group">
+                  <input type="text" id="jurusan" placeholder="Jurusan (contoh: Teknik Informatika)" required />
+                </div>
+                <div class="input-group">
+                  <input type="number" id="semester" placeholder="Semester (1-8)" min="1" max="8" required />
+                </div>
+                <button type="submit" class="btn-submit">
+                  <span class="btn-icon">➕</span> Daftarkan Mahasiswa
+                </button>
+              </form>
+            </div>
+
+            <!-- Student List Table -->
+            <div class="table-container">
+              <h3>Daftar Mahasiswa Aktif</h3>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Nama</th>
+                      <th>Jurusan</th>
+                      <th>Sem.</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="student-list">
+                    <tr>
+                      <td colspan="5" class="table-loading">Menghubungkan ke server...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- COLUMN 2: KEUANGAN (REST API JSON / SQLite) -->
+        <section class="grid-col active-system-keuangan">
+          <div class="card card-system">
+            <div class="card-header">
+              <span class="system-badge badge-sqlite">SQLite</span>
+              <h2>Sistem Keuangan & SPP</h2>
+              <p class="card-subtitle">REST JSON API / Database: keuangan.db</p>
+            </div>
+            
+            <div class="table-container">
+              <div class="section-title-row">
+                <h3>Daftar Tagihan SPP</h3>
+                <span class="sync-indicator">Auto-synced</span>
+              </div>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mhs ID</th>
+                      <th>Nama Penerima</th>
+                      <th>Nominal</th>
+                      <th>Status SPP</th>
+                    </tr>
+                  </thead>
+                  <tbody id="billing-list">
+                    <tr>
+                      <td colspan="4" class="table-loading">Memuat data tagihan...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- COLUMN 3: PERPUSTAKAAN (REST API XML / PostgreSQL) -->
+        <section class="grid-col active-system-perpustakaan">
+          <div class="card card-system">
+            <div class="card-header">
+              <span class="system-badge badge-postgres">Postgres</span>
+              <h2>Sistem Perpustakaan</h2>
+              <p class="card-subtitle">REST XML API / Database: perpustakaan_db</p>
+            </div>
+            
+            <div class="table-container">
+              <div class="section-title-row">
+                <h3>Daftar Anggota</h3>
+                <span class="sync-indicator">Auto-synced</span>
+              </div>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mhs ID</th>
+                      <th>Nama Anggota</th>
+                      <th>Status Keanggotaan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="library-list">
+                    <tr>
+                      <td colspan="3" class="table-loading">Memuat data anggota...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div> <!-- End Grid -->
+
+      <!-- BOTTOM PANEL: INTEGRATION LOGS & MONITOR -->
+      <footer class="monitoring-panel">
+        <div class="card card-monitor">
+          <div class="monitor-header">
+            <div class="monitor-title">
+              <span class="terminal-dot red"></span>
+              <span class="terminal-dot yellow"></span>
+              <span class="terminal-dot green"></span>
+              <h2>Live Integration Console (EIP Monitor)</h2>
+            </div>
+            <div class="monitor-stats">
+              <span id="processed-counter">Pesan Diproses: 0</span>
+              <button id="btn-clear-logs" class="btn-small">Clear Console</button>
+            </div>
+          </div>
+          <div class="console-body" id="console-logs">
+            <div class="console-line system-line">[SYSTEM] Console monitoring diaktifkan. Menunggu event integrasi...</div>
+          </div>
+        </div>
+      </footer>
+
+    </div> <!-- End Wrapper -->
+
+    <!-- Modal Edit -->
+    <div id="modal-overlay" class="modal-overlay" style="display: none">
+      <div class="modal">
+        <h2>Edit Data Mahasiswa</h2>
+        <p id="message-edit" class="toast-message"></p>
+        <form id="form-edit" class="modern-form">
+          <input type="hidden" id="edit-id" />
+          <div class="input-group">
+            <label for="edit-nama">Nama Lengkap</label>
+            <input type="text" id="edit-nama" required />
+          </div>
+          <div class="input-group">
+            <label for="edit-jurusan">Jurusan</label>
+            <input type="text" id="edit-jurusan" required />
+          </div>
+          <div class="input-group">
+            <label for="edit-semester">Semester</label>
+            <input type="number" id="edit-semester" min="1" max="8" required />
+          </div>
+          <div class="modal-buttons">
+            <button type="submit" class="btn-save">Simpan Perubahan</button>
+            <button type="button" class="btn-cancel" onclick="closeModal()">Batal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,142 @@
+version: "3.8"
+
+services:
+  # ════════════════════════════════════════════════════════
+  #  DATABASE SERVICES
+  # ════════════════════════════════════════════════════════
+
+  mysql:
+    image: mysql:8.0
+    container_name: student_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: student_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./backend/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:15
+    container_name: library_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: rootpassword
+      POSTGRES_DB: perpustakaan_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./perpustakaan/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ════════════════════════════════════════════════════════
+  #  MESSAGE BROKER
+  # ════════════════════════════════════════════════════════
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: enterprise_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ════════════════════════════════════════════════════════
+  #  APPLICATION SERVICES (3 Microservices)
+  # ════════════════════════════════════════════════════════
+
+  # Sistem 1: SIAKAD / Backend (MySQL + GraphQL)
+  backend:
+    build: ./backend
+    container_name: student_backend
+    ports:
+      - "4000:4000"
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: rootpassword
+      DB_NAME: student_db
+      PORT: 4000
+      RABBITMQ_URL: amqp://rabbitmq:5672
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  # Sistem 2: Keuangan/SPP (SQLite + REST JSON)
+  keuangan:
+    build: ./keuangan
+    container_name: keuangan_service
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+
+  # Sistem 3: Perpustakaan (PostgreSQL + REST XML)
+  perpustakaan:
+    build: ./perpustakaan
+    container_name: perpustakaan_service
+    ports:
+      - "6000:6000"
+    environment:
+      PORT: 6000
+      DB_HOST: postgres
+      DB_USER: postgres
+      DB_PASSWORD: rootpassword
+      DB_NAME: perpustakaan_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ════════════════════════════════════════════════════════
+  #  INTEGRATION LAYER (Microservice)
+  # ════════════════════════════════════════════════════════
+
+  integration:
+    build: ./integration
+    container_name: integration_service
+    environment:
+      RABBITMQ_URL: amqp://rabbitmq:5672
+      KEUANGAN_URL: http://keuangan:5000/api/tagihan
+      PERPUSTAKAAN_URL: http://perpustakaan:6000/api/anggota
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      keuangan:
+        condition: service_started
+      perpustakaan:
+        condition: service_started
+
+  # ════════════════════════════════════════════════════════
+  #  CLIENT (Nginx Reverse Proxy + Static Files)
+  # ════════════════════════════════════════════════════════
+
+  client:
+    build: ./client
+    container_name: client_web
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+      - keuangan
+      - perpustakaan
+
+volumes:
+  mysql_data:
+  postgres_data:
